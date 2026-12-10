@@ -29,18 +29,31 @@ spring:
       enabled: true
 
   security:
-    user:
-      name: user
-      password: pass
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8010/realms/SkillConnect
 
-  logging:
-    level:
-      root: INFO
-      org.springframework.boot.autoconfigure.security: INFO
-      org.denys.hudymov.skillconnect: DEBUG
-      org.springframework.security: INFO
+      client:
+        registration:
+          google:
+            client-id:
+            client-secret:
+            scope: openid, profile, email
+
+logging:
+  level:
+    root: INFO
+    web: DEBUG
+    org.springframework.boot.autoconfigure.security: INFO
+    org.denys.hudymov.skillconnect: DEBUG
+    org.springframework.security: INFO
 
 server:
   port: 8080
   servlet:
     context-path: /api/v1
+
+app:
+  cors:
+    allowed-origins: "http://localhost:5173"

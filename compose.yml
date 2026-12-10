@@ -16,5 +16,39 @@ services:
       timeout: 5s
       retries: 5
 
+  keycloak:
+    container_name: skillconnect-keycloak.openid-provider
+    image: quay.io/keycloak/keycloak:25.0.1
+    command:
+      - start-dev
+      - --import-realm
+    ports:
+      - "8010:8010"
+    volumes:
+      - ./keycloak/:/opt/keycloak/data/import/
+    environment:
+      KEYCLOAK_ADMIN: ${KEYCLOAK_ADMIN}
+      KEYCLOAK_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+      KC_HTTP_PORT: 8010
+      KC_HOSTNAME_URL: http://localhost:8010
+      KC_HOSTNAME_ADMIN_URL: http://localhost:8010
+      KC_HOSTNAME_STRICT_BACKCHANNEL: true
+      KC_HTTP_RELATIVE_PATH: /
+      KC_HTTP_ENABLED: true
+      KC_HEALTH_ENABLED: true
+      KC_METRICS_ENABLED: true
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    healthcheck:
+      test: ['CMD-SHELL', '[ -f /tmp/HealthCheck.java ] || echo "public class HealthCheck { public static void main(String[] args) throws java.lang.Throwable { System.exit(java.net.HttpURLConnection.HTTP_OK == ((java.net.HttpURLConnection)new java.net.URL(args[0]).openConnection()).getResponseCode() ? 0 : 1); } }" > /tmp/HealthCheck.java && java /tmp/HealthCheck.java http://localhost:8010/auth/health/live']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    depends_on:
+      keycloak-db:
+        condition: service_healthy
+
 volumes:
   postgres_data:
+  keycloak:
+  keycloak-db-data:

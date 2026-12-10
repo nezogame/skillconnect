@@ -1,1 +1,1 @@
-rootProject.name = "skillconnect"
+rootProject.name = "skillconnect-backend"
